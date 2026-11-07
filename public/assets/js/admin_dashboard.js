@@ -63,4 +63,39 @@
         tooltipTriggerList.map(function (tooltipTriggerEl) {
             return new bootstrap.Tooltip(tooltipTriggerEl);
         });
+
+        // Theme toggle; the head script in admin_layout has already applied the saved or device theme.
+        const themeToggle = document.querySelector('[data-theme-toggle]');
+        if (themeToggle) {
+            const root = document.documentElement;
+            const syncToggle = function () {
+                themeToggle.setAttribute('aria-pressed', String(root.getAttribute('data-bs-theme') === 'dark'));
+            };
+            const savedTheme = function () {
+                try {
+                    return localStorage.getItem('gst-admin-theme');
+                } catch (e) {
+                    return null;
+                }
+            };
+
+            syncToggle();
+
+            themeToggle.addEventListener('click', function () {
+                const theme = root.getAttribute('data-bs-theme') === 'dark' ? 'light' : 'dark';
+                root.setAttribute('data-bs-theme', theme);
+                try {
+                    localStorage.setItem('gst-admin-theme', theme);
+                } catch (e) {}
+                syncToggle();
+            });
+
+            // Until someone picks a theme, keep following the device when it switches.
+            window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', function (event) {
+                if (!savedTheme()) {
+                    root.setAttribute('data-bs-theme', event.matches ? 'dark' : 'light');
+                    syncToggle();
+                }
+            });
+        }
     });

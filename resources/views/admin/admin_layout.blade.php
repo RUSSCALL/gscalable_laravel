@@ -42,6 +42,17 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>@yield('title', 'Dashboard') &middot; {{ $portalName }}</title>
+    <script>
+        // Runs before the stylesheets so a dark page never flashes white. No saved choice means follow the device.
+        (function () {
+            var theme = null;
+            try { theme = localStorage.getItem('gst-admin-theme'); } catch (e) {}
+            if (theme !== 'light' && theme !== 'dark') {
+                theme = window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+            }
+            document.documentElement.setAttribute('data-bs-theme', theme);
+        })();
+    </script>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css?family=Open+Sans:300,300i,400,400i,600,600i,700,700i|Raleway:300,300i,400,400i,500,500i,600,600i,700,700i|Poppins:300,300i,400,400i,500,500i,600,600i,700,700i&display=swap" rel="stylesheet">
@@ -96,6 +107,11 @@
             </p>
 
             <div class="topbar-actions">
+                <button type="button" class="topbar-icon-btn" data-theme-toggle aria-pressed="false" aria-label="Dark theme" title="Dark theme">
+                    <i class="bi bi-moon-stars theme-icon-light"></i>
+                    <i class="bi bi-sun theme-icon-dark"></i>
+                </button>
+
                 <div class="dropdown">
                     <button type="button" class="topbar-icon-btn" data-bs-toggle="dropdown" aria-expanded="false"
                             aria-label="Notifications{{ $unreadNotificationCount ? ', ' . $unreadNotificationCount . ' unread' : '' }}">

@@ -400,4 +400,17 @@ class AdminPortalTest extends TestCase
             ->assertSee('Can you work on-site two days a week?')
             ->assertSee('name="screener[' . $job->screenerQuestions->first()->id . ']"', false);
     }
+
+    public function test_admin_and_employee_pages_offer_the_dark_theme_toggle(): void
+    {
+        foreach ([[Role::ADMIN, 'AdminDashboard'], [Role::EMPLOYEE, 'admin.profile']] as [$role, $page]) {
+            $this->actingAs($this->makeUser($role))->get(route($page))
+                ->assertOk()
+                ->assertSee('data-theme-toggle', false)
+                ->assertSee("localStorage.getItem('gst-admin-theme')", false);
+        }
+
+        // The public site stays light.
+        $this->get(route('home'))->assertOk()->assertDontSee('data-theme-toggle', false);
+    }
 }
