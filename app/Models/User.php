@@ -81,4 +81,14 @@ class User extends Authenticatable implements MustVerifyEmail
     {
         return $this->hasMany(JobApplication::class)->latest();
     }
+
+    public function timesheets()
+    {
+        return $this->hasMany(Timesheet::class);
+    }
+
+    public function timesheetTimezone(): string
+    {
+        return $this->timezone ?: config('timesheets.default_timezone');
+    }
 }

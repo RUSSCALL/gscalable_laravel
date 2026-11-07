@@ -12,6 +12,7 @@ use Illuminate\Http\Request;
 use App\Models\JobApplication;
 use App\Models\Interview;
 use App\Models\JobAlertSubscription;
+use App\Support\TimesheetNotices;
 use Symfony\Component\HttpFoundation\StreamedResponse;
 use Illuminate\Support\Facades\Auth;
 use App\Http\Requests\JobPostingRequest;
@@ -89,6 +90,7 @@ class AdminController extends Controller
                     'dashboardStats' => $dashboardStats,
                     'recentJobs' => $recentJobs,
                     'recentActivity' => $this->recentActivity(),
+                    'timesheetNotices' => TimesheetNotices::for(Auth::user()),
                 ]);
     }
 

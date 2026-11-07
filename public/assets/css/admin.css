@@ -1162,6 +1162,160 @@ trix-editor.is-invalid {
 }
 
 /*--------------------------------------------------------------
+# Timesheet notices (tones match the alerts above)
+--------------------------------------------------------------*/
+.notice {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 12px 14px;
+  border: 1px solid;
+  border-radius: 8px;
+}
+
+.notice + .notice {
+  margin-top: 10px;
+}
+
+.notice-icon {
+  flex: 0 0 36px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: 36px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.75);
+  font-size: 17px;
+}
+
+.notice-text {
+  flex: 1;
+  margin: 0;
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+.notice .btn {
+  flex-shrink: 0;
+}
+
+.notice--danger {
+  color: #8a2b2b;
+  background: #fdeeee;
+  border-color: #f3c9c9;
+}
+
+.notice--warning {
+  color: #8a5300;
+  background: #fff4e2;
+  border-color: #f5d9ac;
+}
+
+.notice--info {
+  color: #1f3d52;
+  background: #eaf1f6;
+  border-color: #c8d8e4;
+}
+
+.notice--success {
+  color: #1f5c41;
+  background: #e7f2ec;
+  border-color: #bcd9c9;
+}
+
+/*--------------------------------------------------------------
+# Timesheet week grid
+--------------------------------------------------------------*/
+.timesheet-grid {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.timesheet-day {
+  border: 1px solid var(--gst-line);
+  border-radius: 8px;
+  padding: 12px 10px;
+  background: var(--gst-white);
+}
+
+.timesheet-day.is-weekend {
+  background: var(--gst-off-white);
+}
+
+.timesheet-day.is-today {
+  border-color: var(--gst-orange-500);
+  box-shadow: inset 0 3px 0 var(--gst-orange-500);
+}
+
+.timesheet-day-label {
+  display: flex;
+  flex-direction: column;
+  margin-bottom: 8px;
+}
+
+.timesheet-day-name {
+  font-family: var(--gst-font-label);
+  font-size: 11.5px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--adm-muted);
+}
+
+.timesheet-day-date {
+  font-weight: 600;
+  color: var(--gst-navy-900);
+}
+
+/* 16px keeps iOS from zooming into the field. */
+.timesheet-day .form-control {
+  font-size: 16px;
+  text-align: center;
+}
+
+.timesheet-total {
+  display: flex;
+  justify-content: flex-end;
+  align-items: baseline;
+  gap: 8px;
+  margin: 16px 0 0;
+  color: var(--adm-muted);
+}
+
+.timesheet-total strong {
+  font-family: var(--gst-font-heading);
+  font-size: 24px;
+  color: var(--gst-navy-900);
+}
+
+@media (max-width: 991.98px) {
+  .timesheet-grid {
+    grid-template-columns: 1fr;
+    gap: 8px;
+  }
+
+  .timesheet-day {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 8px 12px;
+  }
+
+  .timesheet-day-label {
+    flex-direction: row;
+    align-items: baseline;
+    gap: 8px;
+    margin: 0;
+  }
+
+  .timesheet-day .form-control {
+    max-width: 110px;
+  }
+}
+
+/*--------------------------------------------------------------
 # Small screens (768px matches admin_dashboard.js)
 --------------------------------------------------------------*/
 @media (max-width: 768px) {
@@ -1212,5 +1366,14 @@ trix-editor.is-invalid {
     width: 36px;
     height: 36px;
     font-size: 17px;
+  }
+
+  .notice {
+    flex-wrap: wrap;
+  }
+
+  /* Lines the button up under the text, past the icon. */
+  .notice .btn {
+    margin-left: 50px;
   }
 }

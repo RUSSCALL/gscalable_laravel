@@ -116,11 +116,32 @@ class UserRolesTest extends TestCase
         $this->actingAs($super)->get(route('admin.roles'))->assertSee($target->email);
     }
 
-    public function test_unverified_users_cannot_be_made_admin(): void
+    public function test_superadmin_can_make_a_user_an_employee(): void
+    {
+        $super = $this->makeUser(Role::SUPER_ADMIN);
+        $target = $this->makeUser(Role::APPLICANT);
+
+        $this->setRole($super, $target, Role::EMPLOYEE)->assertSessionHas('success', "{$target->name} is now an employee.");
+        $this->assertSame(Role::idFor(Role::EMPLOYEE), $target->refresh()->role_id);
+
+        // Employees land on their timesheets and stay out of the admin area.
+        $this->actingAs($target)->get(route('auth.redirect'))->assertRedirect(route('timesheets.index'));
+        $this->actingAs($target)->get(route('AdminDashboard'))->assertForbidden();
+
+        $change = RoleChange::where('user_email', $target->email)->sole();
+        $this->assertSame([Role::APPLICANT, Role::EMPLOYEE], [$change->from_role, $change->to_role]);
+
+        $this->actingAs($super)->get(route('admin.roles', ['q' => $target->email, 'role' => 'employee']))
+            ->assertSee($target->email)
+            ->assertSee('status-badge--positive">Employee', false);
+    }
+
+    public function test_unverified_users_cannot_be_made_admin_or_employee(): void
     {
         $target = $this->makeUser(Role::APPLICANT, verified: false);
 
         $this->setRole($this->makeUser(Role::SUPER_ADMIN), $target, Role::ADMIN)->assertSessionHas('error');
+        $this->setRole($this->makeUser(Role::SUPER_ADMIN), $target, Role::EMPLOYEE)->assertSessionHas('error');
 
         $this->assertSame(Role::idFor(Role::APPLICANT), $target->refresh()->role_id);
         $this->assertFalse(RoleChange::where('user_email', $target->email)->exists());
@@ -154,14 +175,15 @@ class UserRolesTest extends TestCase
         $this->makeUser(Role::ADMIN, name: 'Zz Roles Admin');
         $this->makeUser(Role::APPLICANT, name: 'Zz Roles Verified');
         $this->makeUser(Role::APPLICANT, verified: false, name: 'Zz Roles Unverified');
+        // Changed their email, so unverified, but can still be moved back to applicant.
+        $this->makeUser(Role::EMPLOYEE, verified: false, name: 'Zz Roles Unverified Employee');
 
         $html = $this->actingAs($super)->get(route('admin.roles', ['q' => 'Zz Roles']))->assertOk()->getContent();
 
         $this->assertSame(1, substr_count($html, 'This is you'));
         $this->assertSame(1, substr_count($html, 'Managed on the server'));
-        // One demote form (the admin), one promote form (the verified applicant), one disabled button.
-        $this->assertSame(1, substr_count($html, 'name="role" value="' . Role::APPLICANT . '"'));
-        $this->assertSame(1, substr_count($html, 'name="role" value="' . Role::ADMIN . '"'));
+        // Role dropdowns for the admin, the verified applicant and the unverified employee; a disabled button for the rest.
+        $this->assertSame(3, substr_count($html, 'aria-label="Role for '));
         $this->assertSame(1, substr_count($html, 'title="They must verify their email first"'));
     }
 

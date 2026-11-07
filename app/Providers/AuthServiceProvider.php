@@ -3,6 +3,7 @@
 namespace App\Providers;
 
 // use Illuminate\Support\Facades\Gate;
+use App\Models\Role;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Foundation\Support\Providers\AuthServiceProvider as ServiceProvider;
 
@@ -37,6 +38,12 @@ class AuthServiceProvider extends ServiceProvider
         Gate::define('user-is-superadmin' ,
         function ($user) {
             return $user->role?->role_name === 'SuperAdmin';
+        });
+
+        // Anyone who fills in timesheets: employees and every admin.
+        Gate::define('user-is-staff' ,
+        function ($user) {
+            return in_array($user->role?->role_name, Role::STAFF, true);
         });
 
     }

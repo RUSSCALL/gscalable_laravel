@@ -14,6 +14,8 @@
         <a href="{{ route('jobs.create') }}" class="btn btn-gst"><i class="bi bi-plus-lg me-2"></i>New job listing</a>
     @endcomponent
 
+    @include('timesheets._notices', ['notices' => $timesheetNotices, 'heading' => 'Your timesheet'])
+
     <div class="row g-3 mb-4">
         @foreach([
             ['bi-briefcase', 'Active job listings', $dashboardStats['active_jobs'], 'Open for applications'],

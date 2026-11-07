@@ -56,6 +56,7 @@ class Kernel extends HttpKernel
         'auth' => \App\Http\Middleware\Authenticate::class,
         'mail.configured' => \App\Http\Middleware\EnsureMailIsConfiguredForVerification::class,
         'turnstile' => \App\Http\Middleware\VerifyTurnstile::class,
+        'timezone.chosen' => \App\Http\Middleware\EnsureTimezoneIsChosen::class,
         'auth.basic' => \Illuminate\Auth\Middleware\AuthenticateWithBasicAuth::class,
         'auth.session' => \Illuminate\Session\Middleware\AuthenticateSession::class,
         'cache.headers' => \Illuminate\Http\Middleware\SetCacheHeaders::class,

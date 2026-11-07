@@ -4,6 +4,7 @@
     $roleLabels = [
         \App\Models\Role::SUPER_ADMIN => ['SuperAdmin', 'info'],
         \App\Models\Role::ADMIN => ['Admin', 'active'],
+        \App\Models\Role::EMPLOYEE => ['Employee', 'positive'],
         \App\Models\Role::APPLICANT => ['Applicant', 'neutral'],
     ];
     $label = fn (?string $role) => $roleLabels[$role][0] ?? ($role ?: 'No role');
@@ -16,7 +17,7 @@
     @component('admin._page_header', [
         'eyebrow' => 'Admin',
         'title' => 'Roles',
-        'subtitle' => 'Give or remove admin access. SuperAdmin access is only granted from the server command line.',
+        'subtitle' => 'Move people between applicant, employee and admin. SuperAdmin access is only granted from the server command line.',
     ])
     @endcomponent
 
@@ -34,6 +35,7 @@
                         <option value="">All</option>
                         <option value="admin" @selected($filter === 'admin')>Admins</option>
                         <option value="superadmin" @selected($filter === 'superadmin')>SuperAdmins</option>
+                        <option value="employee" @selected($filter === 'employee')>Employees</option>
                         <option value="applicant" @selected($filter === 'applicant')>Applicants</option>
                     </select>
                 </div>
@@ -59,7 +61,7 @@
                             <th>Role</th>
                             <th>Email verified</th>
                             <th>Joined</th>
-                            <th class="text-end">Access</th>
+                            <th class="text-end">Role change</th>
                         </tr>
                     </thead>
                     <tbody>
@@ -84,30 +86,24 @@
                                         <span class="text-muted small">This is you</span>
                                     @elseif($role === \App\Models\Role::SUPER_ADMIN)
                                         <span class="text-muted small">Managed on the server</span>
-                                    @elseif($role === \App\Models\Role::ADMIN)
-                                        <form action="{{ route('admin.roles.update', $user) }}" method="POST" class="d-inline"
-                                              onsubmit="return confirm(@js('Remove admin access from ' . $user->name . ' (' . $user->email . ')?'))">
+                                    {{-- Staff who changed their email are unverified but can still be moved back to applicant. --}}
+                                    @elseif($user->hasVerifiedEmail() || in_array($role, \App\Models\Role::STAFF, true))
+                                        <form action="{{ route('admin.roles.update', $user) }}" method="POST" class="d-inline-flex align-items-center gap-2"
+                                              onsubmit="return confirm(@js('Change ' . $user->name . ' (' . $user->email . ') to ') + this.role.options[this.role.selectedIndex].text + '?')">
                                             @csrf
                                             @method('PUT')
-                                            <input type="hidden" name="role" value="{{ \App\Models\Role::APPLICANT }}">
-                                            <button type="submit" class="btn btn-sm btn-outline-danger">
-                                                <i class="bi bi-person-dash me-1"></i> Remove admin
-                                            </button>
-                                        </form>
-                                    @elseif($user->hasVerifiedEmail())
-                                        <form action="{{ route('admin.roles.update', $user) }}" method="POST" class="d-inline"
-                                              onsubmit="return confirm(@js('Give ' . $user->name . ' (' . $user->email . ') admin access?'))">
-                                            @csrf
-                                            @method('PUT')
-                                            <input type="hidden" name="role" value="{{ \App\Models\Role::ADMIN }}">
-                                            <button type="submit" class="btn btn-sm btn-gst">
-                                                <i class="bi bi-person-check me-1"></i> Make admin
-                                            </button>
+                                            <select name="role" class="form-select form-select-sm w-auto" aria-label="Role for {{ $user->name }}">
+                                                @foreach($assignable as $value => $name)
+                                                    <option value="{{ $value }}" @selected($role === $value)
+                                                            @disabled($value !== \App\Models\Role::APPLICANT && ! $user->hasVerifiedEmail())>{{ $name }}</option>
+                                                @endforeach
+                                            </select>
+                                            <button type="submit" class="btn btn-sm btn-gst">Change</button>
                                         </form>
                                     @else
                                         <button type="button" class="btn btn-sm btn-outline-secondary" disabled
                                                 title="They must verify their email first">
-                                            Make admin
+                                            Change role
                                         </button>
                                     @endif
                                 </td>

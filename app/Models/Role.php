@@ -15,6 +15,11 @@ class Role extends Model
 
     public const APPLICANT = 'job_applicant';
 
+    public const EMPLOYEE = 'Employee';
+
+    // Everyone who fills in a weekly timesheet.
+    public const STAFF = [self::SUPER_ADMIN, self::ADMIN, self::EMPLOYEE];
+
     protected $fillable = [
         'role_name',
     ];

@@ -2,6 +2,7 @@
 
 namespace App\Console\Commands;
 
+use App\Models\Role;
 use App\Models\User;
 use Illuminate\Console\Command;
 
@@ -23,6 +24,9 @@ class PruneUnverifiedUsers extends Command
 
         $count = User::whereNull('email_verified_at')
             ->where('created_at', '<', now()->subHours($hours))
+            // Staff who change their email are unverified too; only never-confirmed sign-ups go.
+            ->whereDoesntHave('role', fn ($role) => $role->whereIn('role_name', Role::STAFF))
+            ->whereDoesntHave('timesheets')
             ->delete();
 
         if ($count > 0) {

@@ -10,15 +10,23 @@ use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
 
 /**
- * SuperAdmin-only page for granting and removing admin access. SuperAdmin
- * itself is never granted here; that goes through `user:make-superadmin`.
+ * SuperAdmin-only page for moving people between applicant, employee and
+ * admin. SuperAdmin itself is never granted here; that goes through
+ * `user:make-superadmin`.
  */
 class UserRoleController extends Controller
 {
     private const FILTERS = [
         'admin' => Role::ADMIN,
         'superadmin' => Role::SUPER_ADMIN,
+        'employee' => Role::EMPLOYEE,
         'applicant' => Role::APPLICANT,
+    ];
+
+    private const ASSIGNABLE = [
+        Role::APPLICANT => 'Applicant',
+        Role::EMPLOYEE => 'Employee',
+        Role::ADMIN => 'Admin',
     ];
 
     public function index(Request $request)
@@ -43,27 +51,31 @@ class UserRoleController extends Controller
             'changes' => RoleChange::latest('id')->limit(20)->get(),
             'search' => $search,
             'filter' => $filter,
+            'assignable' => self::ASSIGNABLE,
         ]);
     }
 
     public function update(Request $request, User $user, AssignRole $assignRole)
     {
         $validated = $request->validate([
-            'role' => ['required', Rule::in([Role::ADMIN, Role::APPLICANT])],
+            'role' => ['required', Rule::in(array_keys(self::ASSIGNABLE))],
         ]);
+        $role = $validated['role'];
 
         // The page never offers these; a request that tries them is refused outright.
         abort_if($user->is($request->user()), 403, 'You cannot change your own role.');
         abort_if($user->role?->role_name === Role::SUPER_ADMIN, 403, 'SuperAdmin accounts cannot be changed here.');
 
-        if ($validated['role'] === Role::ADMIN && ! $user->hasVerifiedEmail()) {
-            return back()->with('error', "{$user->email} must verify their email before they can be made an admin.");
+        if (in_array($role, Role::STAFF, true) && ! $user->hasVerifiedEmail()) {
+            return back()->with('error', "{$user->email} must verify their email before they can be made " . ($role === Role::ADMIN ? 'an admin.' : 'an employee.'));
         }
 
-        $assignRole->handle($user, $validated['role'], $request->user(), 'web');
+        $assignRole->handle($user, $role, $request->user(), 'web');
 
-        return back()->with('success', $validated['role'] === Role::ADMIN
-            ? "{$user->name} is now an admin."
-            : "{$user->name} is no longer an admin.");
+        return back()->with('success', match ($role) {
+            Role::ADMIN => "{$user->name} is now an admin.",
+            Role::EMPLOYEE => "{$user->name} is now an employee.",
+            default => "{$user->name} no longer has staff access.",
+        });
     }
 }

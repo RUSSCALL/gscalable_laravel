@@ -3,8 +3,18 @@
     $initials = collect(preg_split('/\s+/', trim($userName)))->filter()->take(2)
         ->map(fn ($part) => mb_strtoupper(mb_substr($part, 0, 1)))->implode('');
 
+    // Employees share this layout; they see only their timesheet pages.
+    $isAdmin = Gate::allows('user-is-admin');
+    $homeRoute = $isAdmin ? 'AdminDashboard' : 'timesheets.index';
+    $portalName = $isAdmin ? 'GST Admin' : 'GST Portal';
+
+    $timesheetLinks = [
+        ['timesheets.index', ['timesheets.index'], $isAdmin ? 'bi-clock-history' : 'bi-speedometer2', $isAdmin ? 'My Timesheets' : 'Dashboard'],
+        ['timesheets.current', ['timesheets.current', 'timesheets.week', 'timesheets.timezone'], 'bi-calendar-week', $isAdmin ? 'This Week' : 'Submit Timesheet'],
+    ];
+
     // [route, active route patterns, icon, label], grouped under sidebar headings.
-    $navigation = [
+    $navigation = $isAdmin ? [
         '' => [
             ['AdminDashboard', ['AdminDashboard'], 'bi-speedometer2', 'Dashboard'],
         ],
@@ -16,11 +26,14 @@
             ['admin.messages.index', ['admin.messages.*'], 'bi-chat-left-text', 'Messages'],
             ['admin.job-alerts', ['admin.job-alerts'], 'bi-bell', 'Job Alerts'],
         ],
+        'Timesheets' => $timesheetLinks,
         'Admin' => array_filter([
             ['admin.reports.index', ['admin.reports.*'], 'bi-bar-chart', 'Reports'],
             Gate::allows('user-is-superadmin') ? ['admin.roles', ['admin.roles'], 'bi-shield-lock', 'Roles'] : null,
             ['admin.settings', ['admin.settings'], 'bi-gear', 'Settings'],
         ]),
+    ] : [
+        '' => $timesheetLinks,
     ];
 @endphp
 <!DOCTYPE html>
@@ -28,7 +41,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>@yield('title', 'Dashboard') &middot; GST Admin</title>
+    <title>@yield('title', 'Dashboard') &middot; {{ $portalName }}</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css?family=Open+Sans:300,300i,400,400i,600,600i,700,700i|Raleway:300,300i,400,400i,500,500i,600,600i,700,700i|Poppins:300,300i,400,400i,500,500i,600,600i,700,700i&display=swap" rel="stylesheet">
@@ -43,9 +56,9 @@
     @component('components.notification_flash')
     @endcomponent
 
-    <aside class="sidebar" aria-label="Admin navigation">
+    <aside class="sidebar" aria-label="{{ $isAdmin ? 'Admin' : 'Portal' }} navigation">
         <div class="sidebar-brand">
-            <a href="{{ route('AdminDashboard') }}"><img src="{{ asset('assets/img/GST-logo-white.png') }}" alt="GST Admin dashboard"></a>
+            <a href="{{ route($homeRoute) }}"><img src="{{ asset('assets/img/GST-logo-white.png') }}" alt="{{ $portalName }} dashboard"></a>
         </div>
 
         @foreach($navigation as $section => $links)
@@ -75,7 +88,7 @@
                 <i class="bi bi-list"></i>
             </button>
             <p class="topbar-crumbs">
-                <a href="{{ route('AdminDashboard') }}">GST Admin</a>
+                <a href="{{ route($homeRoute) }}">{{ $portalName }}</a>
                 @hasSection('crumb_parent')
                     <i class="bi bi-chevron-right"></i> @yield('crumb_parent')
                 @endif
@@ -129,7 +142,9 @@
                     </button>
                     <ul class="dropdown-menu dropdown-menu-end">
                         <li><a class="dropdown-item" href="{{ route('admin.profile') }}"><i class="bi bi-person me-2"></i>Profile</a></li>
-                        <li><a class="dropdown-item" href="{{ route('admin.settings') }}"><i class="bi bi-gear me-2"></i>Settings</a></li>
+                        @if($isAdmin)
+                            <li><a class="dropdown-item" href="{{ route('admin.settings') }}"><i class="bi bi-gear me-2"></i>Settings</a></li>
+                        @endif
                         <li><hr class="dropdown-divider"></li>
                         <li>
                             <form action="{{ route('logout') }}" method="POST">

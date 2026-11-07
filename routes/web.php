@@ -9,6 +9,7 @@ use App\Http\Controllers\ApplicantAccountController;
 use App\Http\Controllers\ApplicantDashboardController;
 use App\Http\Controllers\AuthRedirectsController;
 use App\Http\Controllers\SitemapController;
+use App\Http\Controllers\TimesheetController;
 use App\Http\Controllers\UserRoleController;
 
 /*
@@ -94,15 +95,36 @@ Route::middleware(['auth' , 'verified' , 'can:user-is-admin'])->group(function()
     Route::get('/admin/settings', [Admin\SettingsController::class, 'edit'])->name('admin.settings');
     Route::put('/admin/settings', [Admin\SettingsController::class, 'update'])->name('admin.settings.update');
 
+});
+
+// Staff Routes: employees and admins. Timesheets, plus the profile and bell every staff member shares.
+Route::middleware(['auth', 'verified', 'can:user-is-staff'])->group(function () {
+    Route::get('/timesheets/time-zone', [TimesheetController::class, 'timezone'])->name('timesheets.timezone');
+
+    Route::middleware('timezone.chosen')->group(function () {
+        Route::get('/timesheets', [TimesheetController::class, 'index'])->name('timesheets.index');
+        Route::get('/timesheets/current', [TimesheetController::class, 'current'])->name('timesheets.current');
+        // {week} is any date in the week; the page itself always lives at that week's Monday.
+        Route::get('/timesheets/week/{week}', [TimesheetController::class, 'show'])
+            ->where('week', '\d{4}-\d{2}-\d{2}')
+            ->name('timesheets.week');
+        Route::put('/timesheets/week/{week}', [TimesheetController::class, 'update'])
+            ->where('week', '\d{4}-\d{2}-\d{2}')
+            ->name('timesheets.update');
+        Route::post('/timesheets/week/{week}/withdraw', [TimesheetController::class, 'withdraw'])
+            ->where('week', '\d{4}-\d{2}-\d{2}')
+            ->name('timesheets.withdraw');
+    });
+
     Route::get('/admin/profile', [Admin\ProfileController::class, 'edit'])->name('admin.profile');
     Route::put('/admin/profile', [Admin\ProfileController::class, 'update'])->name('admin.profile.update');
     Route::put('/admin/profile/password', [Admin\ProfileController::class, 'updatePassword'])->name('admin.profile.password');
+    Route::put('/admin/profile/time-zone', [Admin\ProfileController::class, 'updateTimezone'])->name('admin.profile.timezone');
 
     Route::get('/admin/notifications', [Admin\NotificationController::class, 'index'])->name('admin.notifications.index');
     Route::post('/admin/notifications/read-all', [Admin\NotificationController::class, 'readAll'])->name('admin.notifications.read-all');
     Route::post('/admin/notifications/{notification}/open', [Admin\NotificationController::class, 'open'])->name('admin.notifications.open');
     Route::delete('/admin/notifications', [Admin\NotificationController::class, 'clear'])->name('admin.notifications.clear');
-
 });
 
 // SuperAdmin Routes: granting and removing admin access.
