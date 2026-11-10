@@ -3,14 +3,16 @@
     $initials = collect(preg_split('/\s+/', trim($userName)))->filter()->take(2)
         ->map(fn ($part) => mb_strtoupper(mb_substr($part, 0, 1)))->implode('');
 
-    // Employees share this layout; they see only their timesheet pages.
+    // Every staff role shares this layout. Approvers and HR get the approval pages; employees see only their timesheets.
     $isAdmin = Gate::allows('user-is-admin');
-    $homeRoute = $isAdmin ? 'AdminDashboard' : 'timesheets.index';
+    $isApprover = Gate::allows('user-is-approver');
+    $hasDashboard = $isAdmin || $isApprover;
+    $homeRoute = $isAdmin ? 'AdminDashboard' : ($isApprover ? 'approvals.index' : 'timesheets.index');
     $portalName = $isAdmin ? 'GST Admin' : 'GST Portal';
 
     $timesheetLinks = [
-        ['timesheets.index', ['timesheets.index'], $isAdmin ? 'bi-clock-history' : 'bi-speedometer2', $isAdmin ? 'My Timesheets' : 'Dashboard'],
-        ['timesheets.current', ['timesheets.current', 'timesheets.week', 'timesheets.timezone'], 'bi-calendar-week', $isAdmin ? 'This Week' : 'Submit Timesheet'],
+        ['timesheets.index', ['timesheets.index'], $hasDashboard ? 'bi-clock-history' : 'bi-speedometer2', $hasDashboard ? 'My Timesheets' : 'Dashboard'],
+        ['timesheets.current', ['timesheets.current', 'timesheets.week', 'timesheets.timezone'], 'bi-calendar-week', $hasDashboard ? 'This Week' : 'Submit Timesheet'],
     ];
 
     // [route, active route patterns, icon, label], grouped under sidebar headings.
@@ -32,9 +34,17 @@
             Gate::allows('user-is-superadmin') ? ['admin.roles', ['admin.roles'], 'bi-shield-lock', 'Roles'] : null,
             ['admin.settings', ['admin.settings'], 'bi-gear', 'Settings'],
         ]),
+    ] : ($isApprover ? [
+        '' => [
+            ['approvals.index', ['approvals.index'], 'bi-speedometer2', 'Dashboard'],
+        ],
+        'Approvals' => [
+            ['approvals.timesheets.index', ['approvals.timesheets.*'], 'bi-card-checklist', 'All Timesheets'],
+        ],
+        'My Time' => $timesheetLinks,
     ] : [
         '' => $timesheetLinks,
-    ];
+    ]);
 @endphp
 <!DOCTYPE html>
 <html lang="en">

@@ -3,6 +3,7 @@
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\Admin;
 use App\Http\Controllers\AdminController;
+use App\Http\Controllers\ApprovalController;
 use App\Http\Controllers\JobAlertController;
 use App\Http\Controllers\JobApplicantController;
 use App\Http\Controllers\ApplicantAccountController;
@@ -97,7 +98,19 @@ Route::middleware(['auth' , 'verified' , 'can:user-is-admin'])->group(function()
 
 });
 
-// Staff Routes: employees and admins. Timesheets, plus the profile and bell every staff member shares.
+// Approver Routes: the Approver and HR roles review everyone's timesheets, their own included.
+Route::middleware(['auth', 'verified', 'can:user-is-approver'])->group(function () {
+    Route::get('/approvals', [ApprovalController::class, 'index'])->name('approvals.index');
+    Route::get('/approvals/timesheets', [ApprovalController::class, 'timesheets'])->name('approvals.timesheets.index');
+    Route::post('/approvals/timesheets/approve', [ApprovalController::class, 'approveMany'])->name('approvals.timesheets.approve-many');
+    Route::get('/approvals/timesheets/{timesheet}', [ApprovalController::class, 'show'])->whereNumber('timesheet')->name('approvals.timesheets.show');
+    Route::put('/approvals/timesheets/{timesheet}/approve', [ApprovalController::class, 'approve'])->whereNumber('timesheet')->name('approvals.timesheets.approve');
+    Route::put('/approvals/timesheets/{timesheet}/return', [ApprovalController::class, 'returnToEmployee'])->whereNumber('timesheet')->name('approvals.timesheets.return');
+    Route::post('/approvals/reminders', [ApprovalController::class, 'remind'])->name('approvals.reminders.store');
+    Route::post('/approvals/reminders/all', [ApprovalController::class, 'remindAll'])->name('approvals.reminders.all');
+});
+
+// Staff Routes: everyone who fills in timesheets. Timesheets, plus the profile and bell they all share.
 Route::middleware(['auth', 'verified', 'can:user-is-staff'])->group(function () {
     Route::get('/timesheets/time-zone', [TimesheetController::class, 'timezone'])->name('timesheets.timezone');
 

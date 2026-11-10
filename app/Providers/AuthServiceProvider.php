@@ -40,10 +40,15 @@ class AuthServiceProvider extends ServiceProvider
             return $user->role?->role_name === 'SuperAdmin';
         });
 
-        // Anyone who fills in timesheets: employees and every admin.
+        // Anyone who fills in timesheets: employees, approvers, HR and every admin.
         Gate::define('user-is-staff' ,
         function ($user) {
             return in_array($user->role?->role_name, Role::STAFF, true);
+        });
+
+        Gate::define('user-is-approver' ,
+        function ($user) {
+            return in_array($user->role?->role_name, Role::APPROVERS, true);
         });
 
     }

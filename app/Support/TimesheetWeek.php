@@ -4,6 +4,7 @@ namespace App\Support;
 
 use Carbon\CarbonImmutable;
 use Carbon\CarbonInterface;
+use Carbon\Exceptions\InvalidFormatException;
 use Illuminate\Support\Str;
 
 /**
@@ -20,7 +21,11 @@ class TimesheetWeek
     /** The Monday of the week holding a Y-m-d date, or null when that date does not exist. */
     public static function containing(string $date, string $timezone): ?CarbonImmutable
     {
-        $day = CarbonImmutable::createFromFormat('!Y-m-d', $date, $timezone);
+        try {
+            $day = CarbonImmutable::createFromFormat('!Y-m-d', $date, $timezone);
+        } catch (InvalidFormatException $e) {
+            return null;
+        }
 
         return $day && $day->toDateString() === $date ? $day->startOfWeek(CarbonInterface::MONDAY) : null;
     }
@@ -30,6 +35,15 @@ class TimesheetWeek
         return CarbonImmutable::parse($weekStart->toDateString(), $timezone)
             ->next(config('timesheets.due_day'))
             ->setTimeFromTimeString(config('timesheets.due_time'));
+    }
+
+    // Weeks before someone joined the staff, or before timesheets went live, are never reported missing.
+    public static function requiredFrom(CarbonInterface $joinedStaffAt, string $timezone): CarbonImmutable
+    {
+        $joinedWeek = CarbonImmutable::parse($joinedStaffAt)->setTimezone($timezone)->startOfWeek(CarbonInterface::MONDAY);
+        $firstWeek = config('timesheets.first_week');
+
+        return $firstWeek ? $joinedWeek->max(CarbonImmutable::parse($firstWeek, $timezone)) : $joinedWeek;
     }
 
     /** @return array<int, CarbonImmutable> Monday through Sunday */

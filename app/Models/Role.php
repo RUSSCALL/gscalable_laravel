@@ -17,8 +17,15 @@ class Role extends Model
 
     public const EMPLOYEE = 'Employee';
 
+    public const APPROVER = 'Approver';
+
+    public const HR = 'HR';
+
     // Everyone who fills in a weekly timesheet.
-    public const STAFF = [self::SUPER_ADMIN, self::ADMIN, self::EMPLOYEE];
+    public const STAFF = [self::SUPER_ADMIN, self::ADMIN, self::EMPLOYEE, self::APPROVER, self::HR];
+
+    // Who reviews timesheets; they may approve their own.
+    public const APPROVERS = [self::APPROVER, self::HR];
 
     protected $fillable = [
         'role_name',

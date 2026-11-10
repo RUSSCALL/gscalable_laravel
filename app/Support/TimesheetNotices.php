@@ -2,12 +2,9 @@
 
 namespace App\Support;
 
-use App\Models\Role;
-use App\Models\RoleChange;
 use App\Models\Timesheet;
 use App\Models\User;
 use Carbon\CarbonImmutable;
-use Carbon\CarbonInterface;
 
 /**
  * The timesheet notices at the top of a staff member's dashboard, worked out
@@ -25,7 +22,7 @@ class TimesheetNotices
     {
         $timezone = $user->timesheetTimezone();
         $current = TimesheetWeek::current($timezone);
-        $requiredFrom = self::requiredFrom($user, $timezone);
+        $requiredFrom = TimesheetWeek::requiredFrom($user->joinedStaffAt(), $timezone);
         $place = TimesheetWeek::place($timezone);
 
         $weeks = collect(range(0, self::LOOKBACK_WEEKS))
@@ -93,21 +90,6 @@ class TimesheetNotices
         usort($notices, fn ($a, $b) => self::ORDER[$a['tone']] <=> self::ORDER[$b['tone']]);
 
         return $notices;
-    }
-
-    // Weeks before someone joined the staff, or before timesheets went live, are never reported missing.
-    private static function requiredFrom(User $user, string $timezone): CarbonImmutable
-    {
-        $joinedAt = RoleChange::where('user_id', $user->id)
-            ->whereIn('to_role', Role::STAFF)
-            ->where(fn ($query) => $query->whereNull('from_role')->orWhereNotIn('from_role', Role::STAFF))
-            ->latest('id')
-            ->value('created_at') ?? $user->created_at;
-
-        $joinedWeek = CarbonImmutable::parse($joinedAt)->setTimezone($timezone)->startOfWeek(CarbonInterface::MONDAY);
-        $firstWeek = config('timesheets.first_week');
-
-        return $firstWeek ? $joinedWeek->max(CarbonImmutable::parse($firstWeek, $timezone)) : $joinedWeek;
     }
 
     private static function notice(string $tone, string $icon, string $message, string $url, string $action): array

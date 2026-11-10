@@ -20,6 +20,8 @@ class UserRoleController extends Controller
         'admin' => Role::ADMIN,
         'superadmin' => Role::SUPER_ADMIN,
         'employee' => Role::EMPLOYEE,
+        'approver' => Role::APPROVER,
+        'hr' => Role::HR,
         'applicant' => Role::APPLICANT,
     ];
 
@@ -27,6 +29,8 @@ class UserRoleController extends Controller
         Role::APPLICANT => 'Applicant',
         Role::EMPLOYEE => 'Employee',
         Role::ADMIN => 'Admin',
+        Role::APPROVER => 'Approver',
+        Role::HR => 'HR',
     ];
 
     public function index(Request $request)
@@ -67,15 +71,13 @@ class UserRoleController extends Controller
         abort_if($user->role?->role_name === Role::SUPER_ADMIN, 403, 'SuperAdmin accounts cannot be changed here.');
 
         if (in_array($role, Role::STAFF, true) && ! $user->hasVerifiedEmail()) {
-            return back()->with('error', "{$user->email} must verify their email before they can be made " . ($role === Role::ADMIN ? 'an admin.' : 'an employee.'));
+            return back()->with('error', "{$user->email} must verify their email before they can be given the " . self::ASSIGNABLE[$role] . ' role.');
         }
 
         $assignRole->handle($user, $role, $request->user(), 'web');
 
-        return back()->with('success', match ($role) {
-            Role::ADMIN => "{$user->name} is now an admin.",
-            Role::EMPLOYEE => "{$user->name} is now an employee.",
-            default => "{$user->name} no longer has staff access.",
-        });
+        return back()->with('success', $role === Role::APPLICANT
+            ? "{$user->name} no longer has staff access."
+            : "{$user->name} now has the " . self::ASSIGNABLE[$role] . ' role.');
     }
 }

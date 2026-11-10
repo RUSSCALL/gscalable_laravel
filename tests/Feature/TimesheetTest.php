@@ -9,6 +9,7 @@ use App\Models\TimesheetEntry;
 use App\Models\User;
 use Carbon\Carbon;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Notification;
 use Tests\TestCase;
 
 /**
@@ -30,6 +31,8 @@ class TimesheetTest extends TestCase
         // Friday of WEEK at 20:00 UTC: 8 PM in Accra, 3 PM in New York, either side of the 5 PM deadline.
         $this->travelTo(Carbon::parse('2026-11-13 20:00:00', 'UTC'));
         config(['timesheets.first_week' => self::WEEK]);
+        // Submitting rings every approver's bell, including approvers already in the database.
+        Notification::fake();
     }
 
     protected function tearDown(): void

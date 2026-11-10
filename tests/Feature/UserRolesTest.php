@@ -121,7 +121,7 @@ class UserRolesTest extends TestCase
         $super = $this->makeUser(Role::SUPER_ADMIN);
         $target = $this->makeUser(Role::APPLICANT);
 
-        $this->setRole($super, $target, Role::EMPLOYEE)->assertSessionHas('success', "{$target->name} is now an employee.");
+        $this->setRole($super, $target, Role::EMPLOYEE)->assertSessionHas('success', "{$target->name} now has the Employee role.");
         $this->assertSame(Role::idFor(Role::EMPLOYEE), $target->refresh()->role_id);
 
         // Employees land on their timesheets and stay out of the admin area.

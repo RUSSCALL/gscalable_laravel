@@ -15,7 +15,10 @@ class AuthRedirectsController extends Controller
         if (Gate::allows('user-is-admin')) {
             return redirect()->route('AdminDashboard')->with('success', 'Welcome back!');
         }
-        // Staff without an admin dashboard (employees) start on their timesheets.
+        if (Gate::allows('user-is-approver')) {
+            return redirect()->route('approvals.index')->with('success', 'Welcome back!');
+        }
+        // Staff without a dashboard of their own (employees) start on their timesheets.
         if (Gate::allows('user-is-staff')) {
             return redirect()->route('timesheets.index')->with('success', 'Welcome back!');
         }

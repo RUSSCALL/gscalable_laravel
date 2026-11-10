@@ -1314,6 +1314,16 @@ trix-editor.is-invalid {
   margin: 0 auto 20px;
 }
 
+/* Tick-box column in tables with row selection. */
+.col-check {
+  width: 44px;
+}
+
+/* Keeps the line breaks people typed, e.g. in a timesheet note. */
+.text-pre-line {
+  white-space: pre-line;
+}
+
 /*--------------------------------------------------------------
 # Timesheet notices (tones match the alerts above)
 --------------------------------------------------------------*/

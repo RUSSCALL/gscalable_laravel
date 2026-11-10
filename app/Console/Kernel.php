@@ -14,6 +14,8 @@ class Kernel extends ConsoleKernel
     {
         $schedule->command('users:prune-unverified')->daily();
         $schedule->command('jobs:notify-expiring')->dailyAt('08:00');
+        // Hourly because each person's reminder hour falls at a different UTC time.
+        $schedule->command('timesheets:send-reminders')->hourly();
     }
 
     /**

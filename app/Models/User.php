@@ -2,10 +2,12 @@
 
 namespace App\Models;
 
+use Carbon\CarbonInterface;
 use Illuminate\Contracts\Auth\MustVerifyEmail;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
+use Illuminate\Support\Carbon;
 use Laravel\Sanctum\HasApiTokens;
 
 class User extends Authenticatable implements MustVerifyEmail
@@ -61,6 +63,16 @@ class User extends Authenticatable implements MustVerifyEmail
         return $query->whereHas('role', fn ($role) => $role->whereIn('role_name', [Role::ADMIN, Role::SUPER_ADMIN]));
     }
 
+    public function scopeStaff($query)
+    {
+        return $query->whereHas('role', fn ($role) => $role->whereIn('role_name', Role::STAFF));
+    }
+
+    public function scopeApprovers($query)
+    {
+        return $query->whereHas('role', fn ($role) => $role->whereIn('role_name', Role::APPROVERS));
+    }
+
     public function wantsNotification(string $event, string $channel): bool
     {
         return (bool) ($this->notification_preferences[$event][$channel]
@@ -90,5 +102,17 @@ class User extends Authenticatable implements MustVerifyEmail
     public function timesheetTimezone(): string
     {
         return $this->timezone ?: config('timesheets.default_timezone');
+    }
+
+    // When they last moved onto the staff from a non-staff role; accounts created as staff count from creation.
+    public function joinedStaffAt(): CarbonInterface
+    {
+        $joinedAt = RoleChange::where('user_id', $this->id)
+            ->whereIn('to_role', Role::STAFF)
+            ->where(fn ($query) => $query->whereNull('from_role')->orWhereNotIn('from_role', Role::STAFF))
+            ->latest('id')
+            ->value('created_at');
+
+        return $joinedAt ? Carbon::parse($joinedAt) : $this->created_at;
     }
 }

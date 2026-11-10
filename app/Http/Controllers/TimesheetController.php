@@ -3,11 +3,14 @@
 namespace App\Http\Controllers;
 
 use App\Models\Timesheet;
+use App\Models\User;
+use App\Notifications\TimesheetSubmitted;
 use App\Support\TimesheetNotices;
 use App\Support\TimesheetWeek;
 use Carbon\CarbonImmutable;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Notification;
 use Illuminate\Validation\ValidationException;
 
 /**
@@ -140,6 +143,11 @@ class TimesheetController extends Controller
                 $timesheet->logActivity($submitting ? 'submitted' : 'saved', $user, Timesheet::formatHours($timesheet->total_hours) . ' hrs');
             }
         });
+
+        if ($submitting) {
+            $timesheet->setRelation('user', $user);
+            Notification::send(User::approvers()->whereKeyNot($user->id)->get(), new TimesheetSubmitted($timesheet));
+        }
 
         $label = TimesheetWeek::label($weekStart);
 

@@ -5,6 +5,8 @@
         \App\Models\Role::SUPER_ADMIN => ['SuperAdmin', 'info'],
         \App\Models\Role::ADMIN => ['Admin', 'active'],
         \App\Models\Role::EMPLOYEE => ['Employee', 'positive'],
+        \App\Models\Role::APPROVER => ['Approver', 'info'],
+        \App\Models\Role::HR => ['HR', 'info'],
         \App\Models\Role::APPLICANT => ['Applicant', 'neutral'],
     ];
     $label = fn (?string $role) => $roleLabels[$role][0] ?? ($role ?: 'No role');
@@ -17,7 +19,7 @@
     @component('admin._page_header', [
         'eyebrow' => 'Admin',
         'title' => 'Roles',
-        'subtitle' => 'Move people between applicant, employee and admin. SuperAdmin access is only granted from the server command line.',
+        'subtitle' => 'Give people their role. Approvers and HR review timesheets. SuperAdmin access is only granted from the server command line.',
     ])
     @endcomponent
 
@@ -36,6 +38,8 @@
                         <option value="admin" @selected($filter === 'admin')>Admins</option>
                         <option value="superadmin" @selected($filter === 'superadmin')>SuperAdmins</option>
                         <option value="employee" @selected($filter === 'employee')>Employees</option>
+                        <option value="approver" @selected($filter === 'approver')>Approvers</option>
+                        <option value="hr" @selected($filter === 'hr')>HR</option>
                         <option value="applicant" @selected($filter === 'applicant')>Applicants</option>
                     </select>
                 </div>

@@ -56,32 +56,7 @@
         @csrf
         @method('PUT')
 
-        <div class="card">
-            <div class="card-header">
-                <h5>Hours worked</h5>
-                <span class="text-muted small">Quarter-hour steps, up to 24 a day</span>
-            </div>
-            <div class="card-body">
-                <div class="timesheet-grid">
-                    @foreach($days as $offset => $day)
-                        @php
-                            $date = $day->toDateString();
-                            $value = old("hours.$offset", isset($hours[$date]) ? \App\Models\Timesheet::formatHours($hours[$date]) : '');
-                        @endphp
-                        <div @class(['timesheet-day', 'is-weekend' => $day->isWeekend(), 'is-today' => $date === $today])>
-                            <label for="hours-{{ $offset }}" class="timesheet-day-label">
-                                <span class="timesheet-day-name">{{ $day->format('D') }}</span>
-                                <span class="timesheet-day-date">{{ $day->format('M j') }}</span>
-                            </label>
-                            <input type="number" @class(['form-control', 'is-invalid' => $errors->has("hours.$offset")]) id="hours-{{ $offset }}"
-                                   name="hours[{{ $offset }}]" value="{{ $value }}" min="0" max="24" step="0.25" inputmode="decimal" placeholder="0"
-                                   @disabled(! $editable)>
-                        </div>
-                    @endforeach
-                </div>
-                <p class="timesheet-total">Week total <strong data-timesheet-total>{{ \App\Models\Timesheet::formatHours(array_sum($hours)) }}</strong> hrs</p>
-            </div>
-        </div>
+        @include('timesheets._hours_grid', ['editable' => $editable])
 
         <div class="row g-4">
             <div class="col-lg-7">
@@ -109,20 +84,7 @@
 
             @if($timesheet->activities->isNotEmpty())
                 <div class="col-lg-5">
-                    <div class="card">
-                        <div class="card-header"><h5>History</h5></div>
-                        <ul class="list-group list-group-flush">
-                            @foreach($timesheet->activities as $activity)
-                                <li class="list-group-item d-flex justify-content-between gap-3">
-                                    <span>
-                                        <strong>{{ $activity->user->name ?? 'System' }}</strong> {{ $activity->action_label }}
-                                        @if($activity->note)<span class="text-muted">&middot; {{ $activity->note }}</span>@endif
-                                    </span>
-                                    <small class="text-muted text-nowrap">{{ $activity->created_at->setTimezone($timezone)->format('M j, g:i A') }}</small>
-                                </li>
-                            @endforeach
-                        </ul>
-                    </div>
+                    @include('timesheets._history', ['timezone' => $timezone])
                 </div>
             @endif
         </div>
