@@ -110,7 +110,28 @@
                 return;
             }
         }
+
+        // The server would reject this too, but the chosen files would be lost.
+        var check = form.querySelector('.cf-turnstile');
+        var token = form.querySelector('[name="cf-turnstile-response"]');
+        if (check && !(token && token.value)) {
+            e.preventDefault();
+            show(steps.length - 1, false);
+            reportUnfinishedCheck(check);
+        }
     });
+
+    function reportUnfinishedCheck(check) {
+        var message = check.parentNode.querySelector('.field-error');
+        if (!message) {
+            message = document.createElement('span');
+            message.className = 'field-error';
+            message.setAttribute('role', 'alert');
+            check.parentNode.appendChild(message);
+        }
+        message.textContent = "Please wait for the security check to finish, then submit again. If you can't see it, try turning off your ad blocker.";
+        check.scrollIntoView({ block: 'center', behavior: reduceMotion ? 'auto' : 'smooth' });
+    }
 
     // After a failed submission every step has been filled in, so finished ones can show their check mark straight away.
     if (form.querySelector('[data-has-errors]')) {

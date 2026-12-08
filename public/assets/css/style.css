@@ -2424,6 +2424,14 @@ section {
   margin: 6px 0 0;
 }
 
+.turnstile-check {
+  margin-top: 18px;
+}
+
+.turnstile-check .field-error {
+  display: block;
+}
+
 .application-form input.is-invalid,
 .application-form select.is-invalid,
 .application-form textarea.is-invalid {

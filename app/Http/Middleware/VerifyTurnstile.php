@@ -9,7 +9,8 @@ use Illuminate\Validation\ValidationException;
 
 class VerifyTurnstile
 {
-    public function handle(Request $request, Closure $next)
+    /** @param  string|null  $fragment  Page anchor to return to when the form is not at the top of its page. */
+    public function handle(Request $request, Closure $next, ?string $fragment = null)
     {
         $secret = config('services.turnstile.secret_key');
 
@@ -21,9 +22,11 @@ class VerifyTurnstile
         $token = $request->input('cf-turnstile-response');
 
         if (blank($token) || ! $this->passes($secret, $token)) {
-            throw ValidationException::withMessages([
+            $exception = ValidationException::withMessages([
                 'cf-turnstile-response' => __('Please complete the security check and try again.'),
             ]);
+
+            throw $fragment ? $exception->redirectTo(url()->previous() . '#' . $fragment) : $exception;
         }
 
         return $next($request);

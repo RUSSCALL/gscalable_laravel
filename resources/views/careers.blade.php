@@ -287,6 +287,8 @@
                     </div>
                 </div>
 
+                @include('auth.partials.turnstile', ['wrapperClass' => 'turnstile-check', 'errorClass' => 'field-error'])
+
                 <p class="careers-alert-fineprint">
                     We only use this address for job alerts. See our
                     <a href="{{ route('privacy') }}">privacy policy</a>.

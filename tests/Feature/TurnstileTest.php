@@ -2,7 +2,10 @@
 
 namespace Tests\Feature;
 
+use Illuminate\Support\Facades\Crypt;
 use Illuminate\Support\Facades\Http;
+use Illuminate\Support\Facades\Mail;
+use Illuminate\Support\Facades\Notification;
 use Illuminate\Support\Str;
 use Tests\TestCase;
 
@@ -64,13 +67,40 @@ class TurnstileTest extends TestCase
             ->assertSessionHasErrors('cf-turnstile-response');
     }
 
+    public function test_the_other_public_forms_that_send_email_are_protected(): void
+    {
+        config(['services.turnstile.secret_key' => 'secret']);
+        Http::fake();
+        Mail::fake();
+        Notification::fake();
+
+        $email = 'turnstile-'.Str::random(10).'@example.test';
+
+        $this->from(route('password.request'))->post(route('password.email'), ['email' => $email])
+            ->assertSessionHasErrors('cf-turnstile-response');
+
+        $this->from(route('careers'))->post(route('careers.alerts.subscribe'), [
+            'email' => $email, 'website' => '', '_ts' => Crypt::encryptString(time() - 5),
+        ])
+            ->assertRedirect(route('careers').'#job-alerts')
+            ->assertSessionHasErrors('cf-turnstile-response');
+
+        $this->from(route('careers'))->post(route('careers.apply.store', 'any-job'), ['email' => $email])
+            ->assertSessionHasErrors('cf-turnstile-response');
+
+        $this->assertDatabaseMissing('job_alert_subscriptions', ['email' => $email]);
+        Mail::assertNothingSent();
+        Notification::assertNothingSent();
+    }
+
     public function test_the_widget_renders_only_when_a_site_key_is_set(): void
     {
         config(['services.turnstile.site_key' => null]);
         $this->get(route('login'))->assertDontSee('cf-turnstile', false);
 
         config(['services.turnstile.site_key' => 'site-key-123']);
-        $this->get(route('login'))->assertSee('data-sitekey="site-key-123"', false);
-        $this->get(route('register'))->assertSee('data-sitekey="site-key-123"', false);
+        foreach (['login', 'register', 'password.request', 'careers'] as $page) {
+            $this->get(route($page))->assertSee('data-sitekey="site-key-123"', false);
+        }
     }
 }

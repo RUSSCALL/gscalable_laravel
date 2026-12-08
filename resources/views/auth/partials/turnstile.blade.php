@@ -1,8 +1,8 @@
 @if (config('services.turnstile.site_key'))
-    <div class="gst_login_form_group">
+    <div class="{{ $wrapperClass ?? 'gst_login_form_group' }}">
         <div class="cf-turnstile" data-sitekey="{{ config('services.turnstile.site_key') }}"></div>
         @error('cf-turnstile-response')
-            <span class="gst-form-error-message">
+            <span class="{{ $errorClass ?? 'gst-form-error-message' }}">
                 <strong>{{$message}}</strong>
             </span>
         @enderror

@@ -20,7 +20,7 @@
         2 => ['title' => 'Experience & education', 'fields' => ['current_company', 'current_position', 'years_of_experience', 'expected_salary', 'reason_for_leaving', 'highest_degree', 'education']],
         3 => ['title' => 'Core competencies', 'fields' => ['skills', 'linkedin_url', 'github_url', 'portfolio_url', 'screener']],
         4 => ['title' => 'Documents', 'fields' => ['resume_path', 'cover_letter', 'cover_letter_file', 'attachments']],
-        5 => ['title' => 'Availability & disclosures', 'fields' => ['availability', 'availability_other', 'work_authorization', 'willing_to_relocate', 'disability_status', 'additional_information', 'terms_agree']],
+        5 => ['title' => 'Availability & disclosures', 'fields' => ['availability', 'availability_other', 'work_authorization', 'willing_to_relocate', 'disability_status', 'additional_information', 'terms_agree', 'cf-turnstile-response']],
     ];
     $stepHasErrors = fn (int $n) => collect($steps[$n]['fields'])->contains(fn ($field) => $errors->has($field) || $errors->has($field . '.*'));
     $firstErrorStep = collect(array_keys($steps))->first(fn ($n) => $stepHasErrors($n)) ?? 1;
@@ -478,6 +478,8 @@
                                 </label>
                             </div>
                             @error('terms_agree') <p class="field-error">{{ $message }}</p> @enderror
+
+                            @include('auth.partials.turnstile', ['wrapperClass' => 'turnstile-check', 'errorClass' => 'field-error'])
                         </div>
 
                         <div class="application-submit">

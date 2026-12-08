@@ -60,6 +60,8 @@
                     @enderror
                 </div>
                 
+                @include('auth.partials.turnstile')
+
                 <button type="submit" class="gst_login_button">Send Reset Link</button>
             </form>
             

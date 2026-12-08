@@ -83,6 +83,9 @@ class FortifyServiceProvider extends ServiceProvider
 
             optional(Route::getRoutes()->getByName('login.store'))
                 ->middleware('turnstile');
+
+            optional(Route::getRoutes()->getByName('password.email'))
+                ->middleware('turnstile');
         });
     }
 }

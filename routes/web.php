@@ -164,7 +164,7 @@ Route::post('/careers/claim-account', [ApplicantAccountController::class, 'store
 // Job alerts. Declared before /careers/{slug} for the same reason as the
 // claim route -- the wildcard would otherwise match "job-alerts" as a slug.
 Route::post('/careers/job-alerts', [JobAlertController::class, 'subscribe'])
-    ->middleware('throttle:6,1')
+    ->middleware(['throttle:6,1', 'turnstile:job-alerts'])
     ->name('careers.alerts.subscribe');
 Route::get('/careers/job-alerts/confirm/{token}', [JobAlertController::class, 'confirm'])
     ->middleware('throttle:20,1')
@@ -181,7 +181,7 @@ Route::get('/careers/{slug}', [JobApplicantController::class, 'show'])->name('ca
 // required to apply. Throttled as a backstop the honeypot cannot provide.
 Route::get('/careers/{slug}/apply', [JobApplicantController::class, 'apply'])->name('careers.apply');
 Route::post('/careers/{slug}/apply', [JobApplicantController::class, 'store'])
-    ->middleware('throttle:10,1')
+    ->middleware(['throttle:10,1', 'turnstile'])
     ->name('careers.apply.store');
 Route::get('/careers/{slug}/applied', [JobApplicantController::class, 'applied'])->name('careers.applied');
 
